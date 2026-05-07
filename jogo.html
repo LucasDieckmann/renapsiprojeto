@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RENAPSI RUNNERS</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#06122b;
+font-family:Arial, Helvetica, sans-serif;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+height:100vh;
+color:white;
+overflow:hidden;
+}
+
+h1{
+margin-bottom:15px;
+font-size:42px;
+letter-spacing:2px;
+}
+
+canvas{
+border:5px solid #2453ff;
+border-radius:18px;
+background:#87ceeb;
+box-shadow:0 0 25px rgba(0,0,0,.4);
+}
+</style>
+</head>
+
+<body>
+
+<h1>RENAPSI RUNNERS</h1>
+
+<canvas id="game" width="1000" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+/* IMAGENS */
+const run1 = new Image();
+run1.src = "fotos/perso.png";
+
+const run2 = new Image();
+run2.src = "fotos/perso2.png";
+
+const coneImg = new Image();
+coneImg.src = "fotos/obstaculo.png";
+
+/* PLAYER */
+let p = {
+x:100,
+y:250,
+w:140,
+h:140,
+vy:0,
+j:false
+};
+
+let frame = 0;
+let speed = 7;
+let gravity = 0.9;
+let score = 0;
+
+let obstacles = [];
+let coins = [];
+let ultimoObstaculo = 0;
+
+/* CONTROLES */
+document.addEventListener("keydown", e=>{
+
+if((e.code==="Space" || e.code==="ArrowUp") && !p.j){
+p.vy = -18;
+p.j = true;
+}
+
+});
+
+/* SPAWNS */
+function spawnObstacle(){
+obstacles.push({
+x:1050,
+y:300,
+w:45,
+h:45,
+tipo:"caixa"
+});
+}
+
+function spawnCone(){
+obstacles.push({
+x:1050,
+y:285,
+w:55,
+h:60,
+tipo:"cone"
+});
+}
+
+function spawnCoin(){
+coins.push({
+x:1050,
+y:140 + Math.random()*120,
+r:12
+});
+}
+
+/* UPDATE */
+function update(){
+
+frame++;
+
+/* OBSTÁCULOS */
+if(frame - ultimoObstaculo > 55){
+
+let chance = Math.random();
+
+if(chance < 0.70){
+
+if(
+obstacles.length === 0 ||
+obstacles[obstacles.length-1].x < 850
+){
+spawnCone();
+ultimoObstaculo = frame;
+}
+
+}else{
+spawnObstacle();
+ultimoObstaculo = frame;
+}
+
+}
+
+/* MOEDAS */
+if(frame % 18 === 0){
+spawnCoin();
+}
+
+speed += 0.0025;
+
+/* PLAYER */
+p.y += p.vy;
+p.vy += gravity;
+
+if(p.y >= 250){
+p.y = 250;
+p.vy = 0;
+p.j = false;
+}
+
+/* MOVIMENTO */
+obstacles.forEach(o=>o.x -= speed);
+coins.forEach(c=>c.x -= speed);
+
+/* REMOVER */
+obstacles = obstacles.filter(o=>o.x + o.w > 0);
+coins = coins.filter(c=>c.x + c.r > 0);
+
+/* COLISÃO */
+for(let o of obstacles){
+
+if(
+p.x + 90 > o.x &&
+p.x + 30 < o.x + o.w &&
+p.y + 130 > o.y &&
+p.y + 15 < o.y + o.h
+){
+location.href = "perdeu.html";
+}
+
+}
+
+/* PEGAR MOEDAS */
+for(let i=coins.length-1;i>=0;i--){
+
+let c = coins[i];
+
+if(
+p.x + 100 > c.x-c.r &&
+p.x + 20 < c.x+c.r &&
+p.y + 120 > c.y-c.r &&
+p.y + 20 < c.y+c.r
+){
+score += 50;
+coins.splice(i,1);
+}
+
+}
+
+score++;
+
+/* VITÓRIA */
+if(score >= 10000){
+location.href = "venceu.html";
+}
+
+}
+
+/* DESENHAR */
+function draw(){
+
+ctx.clearRect(0,0,1000,400);
+
+/* CÉU */
+ctx.fillStyle = "#87ceeb";
+ctx.fillRect(0,0,1000,400);
+
+/* PRÉDIOS */
+ctx.fillStyle="#94a3b8";
+for(let i=0;i<10;i++){
+let x = (i*120 - (frame*speed*0.4)%120);
+ctx.fillRect(x,170,70,160);
+}
+
+/* CHÃO */
+ctx.fillStyle="#374151";
+ctx.fillRect(0,330,1000,70);
+
+/* FAIXAS */
+ctx.fillStyle="#facc15";
+for(let i=0;i<15;i++){
+ctx.fillRect((i*90 - frame*speed)%1100,360,45,8);
+}
+
+/* PLAYER */
+let sprite;
+
+if(p.j){
+sprite = run1;
+}else{
+sprite = Math.floor(frame/10)%2 === 0 ? run1 : run2;
+}
+
+ctx.drawImage(sprite,p.x,p.y,p.w,p.h);
+
+/* OBSTÁCULOS */
+obstacles.forEach(o=>{
+
+if(o.tipo==="cone"){
+ctx.drawImage(coneImg,o.x,o.y,o.w,o.h);
+}else{
+ctx.fillStyle="#ef4444";
+ctx.fillRect(o.x,o.y,o.w,o.h);
+}
+
+});
+
+/* MOEDAS */
+ctx.fillStyle="#facc15";
+coins.forEach(c=>{
+ctx.beginPath();
+ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+ctx.fill();
+});
+
+/* HUD */
+ctx.fillStyle="#000";
+ctx.font="24px Arial";
+ctx.fillText("Pontos: " + score,20,30);
+ctx.fillText("Velocidade: " + speed.toFixed(1),20,60);
+ctx.fillText("Meta: 10.000",700,30);
+
+}
+
+/* LOOP */
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+
+window.onload = function(){
+loop();
+};
+</script>
+
+</body>
+</html>

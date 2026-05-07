@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RENAPSI RUNNERS</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:Arial, Helvetica, sans-serif;
+background:linear-gradient(135deg,#06122b,#0b2b66,#1d4ed8);
+color:white;
+overflow:hidden;
+}
+
+.container{
+text-align:center;
+background:rgba(0,0,0,.35);
+padding:55px;
+border-radius:25px;
+box-shadow:0 0 30px rgba(0,0,0,.45);
+width:760px;
+max-width:95%;
+}
+
+h1{
+font-size:58px;
+margin-bottom:10px;
+letter-spacing:2px;
+color:#ffffff;
+}
+
+.subtitulo{
+font-size:24px;
+margin-bottom:35px;
+color:#dbeafe;
+}
+
+button{
+padding:18px 50px;
+font-size:28px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+background:#22c55e;
+color:white;
+font-weight:bold;
+transition:.2s;
+box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+button:hover{
+transform:scale(1.08);
+background:#16a34a;
+}
+
+.regras{
+margin-top:35px;
+background:rgba(255,255,255,.08);
+padding:25px;
+border-radius:18px;
+text-align:left;
+line-height:1.8;
+font-size:20px;
+color:#e2e8f0;
+}
+
+.regras h2{
+text-align:center;
+margin-bottom:15px;
+font-size:28px;
+color:#fbbf24;
+}
+
+.destaque{
+color:#22c55e;
+font-weight:bold;
+}
+
+.moeda{
+color:#facc15;
+font-weight:bold;
+}
+
+.perigo{
+color:#fb7185;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>RENAPSI RUNNERS</h1>
+
+<div class="subtitulo">
+Corrida para não se atrasar
+</div>
+
+<button onclick="location.href='jogo.html'">
+COMEÇAR JOGO
+</button>
+
+<div class="regras">
+
+<h2>COMO JOGAR</h2>
+
+Use <span class="destaque">ESPAÇO</span> ou <span class="destaque">↑</span> para pular obstáculos.<br>
+
+Pegue moedas pelo caminho para ganhar <span class="moeda">+50 pontos</span> cada.<br>
+
+Desvie de lixeira, buraco, fio caído e outros perigos.<br>
+
+Chegue a <span class="destaque">2000 pontos</span> para vencer.<br>
+
+Se bater em algum obstáculo, <span class="perigo">você perde</span>.
+
+</div>
+
+</div>
+
+</body>
+</html>
